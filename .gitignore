@@ -1,0 +1,23 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Runtime and local environment
+runtime/
+
+# Model weights / large artifacts
+GPT_weights_v2/
+SoVITS_weights/
+SoVITS_weights_v2/
+Janus-Pro-7B_0/pytorch_model.bin
+
+# Generated files
+outputs/
+uploads/
+conversation_history/
+generated_samples/
+image_gen_errors.log
+
+# Temp files
+*.log
+*.tmp

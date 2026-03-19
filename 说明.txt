@@ -1,0 +1,2 @@
+解压ffmpeg-master-latest-win64-gpl-shared.7z放到D盘根目录，之后添加系统环境变量D:\ffmpeg-master-latest-win64-gpl-shared\bin
+运行双击run.bat，打开的两个终端窗口都不要关闭

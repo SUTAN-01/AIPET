@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Janus-Pro-7B 对话系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 10px;
+        }
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+        }
+        .image-preview {
+            margin-top: 10px;
+        }
+        .image-preview img {
+            max-width: 100%;
+            height: auto;
+            margin-top: 10px;
+        }
+        .cancel-button {
+            background-color: #dc3545;
+            margin-left: 10px;
+        }
+        .cancel-button:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Janus-Pro-7B 对话系统</h1>
+        <form id="chat-form">
+            <textarea id="question" name="question" placeholder="请输入你的问题"></textarea>
+            <div>
+                <input type="file" id="image" name="image" accept="image/*" style="display: none;">
+                <button type="button" onclick="document.getElementById('image').click()">上传图片</button>
+                <button type="button" id="cancel-image" class="cancel-button" style="display: none;">取消图片</button>
+            </div>
+            <div class="image-preview" id="image-preview"></div>
+            <button type="submit">提交</button>
+        </form>
+        <div class="response">
+            <h3>助手的回答：</h3>
+            <p id="answer"></p>
+        </div>
+    </div>
+
+    <script>
+        // 获取 DOM 元素
+        const imageInput = document.getElementById('image');
+        const cancelImageButton = document.getElementById('cancel-image');
+        const imagePreview = document.getElementById('image-preview');
+
+        // 监听图片上传事件
+        imageInput.addEventListener('change', function () {
+            if (imageInput.files && imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    // 显示图片预览
+                    imagePreview.innerHTML = `<img src="${e.target.result}" alt="上传的图片">`;
+                    // 显示取消按钮
+                    cancelImageButton.style.display = 'inline-block';
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            }
+        });
+
+        // 监听取消图片按钮点击事件
+        cancelImageButton.addEventListener('click', function () {
+            // 清除图片输入
+            imageInput.value = '';
+            // 隐藏图片预览
+            imagePreview.innerHTML = '';
+            // 隐藏取消按钮
+            cancelImageButton.style.display = 'none';
+        });
+
+        // 监听表单提交事件
+        document.getElementById('chat-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('question', document.getElementById('question').value);
+            const imageFile = imageInput.files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            fetch('/ask', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    document.getElementById('answer').textContent = data.answer;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
